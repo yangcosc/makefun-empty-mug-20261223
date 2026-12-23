@@ -1,12 +1,18 @@
-// An empty desk mug texts its owner at 3 PM.
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+// 3 PM. The mug has waited long enough and starts texting.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const line: string =
-  "hey. it's your mug. 3pm. i'm empty, you're blinking at a spreadsheet, and we both know how this ends. refill me before you reply-all something.";
+const textParts: string[] = [
+  "hey. it's your mug. 3pm, i'm empty, you're rereading",
+  'the same email, and we both know a refill fixes',
+  'at least one of us. refill before you reply-all.',
+];
+const text: string = textParts.join(' ');
 
-if ([...line].length > 160) throw new Error('entry exceeds the 160-character limit');
+if ([...text].length > 160) {
+  throw new Error(`mug text is ${[...text].length} chars, over the 160 limit`);
+}
 
-const destination = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-fs.mkdirSync(destination, { recursive: true });
-fs.writeFileSync(path.join(destination, 'entry.txt'), line + '\n');
+const outDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, 'entry.txt'), `${text}\n`);
